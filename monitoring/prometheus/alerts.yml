@@ -1,0 +1,62 @@
+groups:
+  - name: recommendation-service
+    rules:
+      # High error rate alert
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(recommendation_requests_total{status="error"}[5m])) 
+          / sum(rate(recommendation_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate in recommendation service"
+          description: "Error rate is above 5% for the last 2 minutes"
+
+      # High latency alert
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95, 
+            sum(rate(recommendation_request_latency_seconds_bucket[5m])) by (le, endpoint)
+          ) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency in recommendation service"
+          description: "95th percentile latency is above 500ms"
+
+      # Service down alert
+      - alert: ServiceDown
+        expr: up{job="recommendation-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Recommendation service is down"
+          description: "The recommendation API has been unreachable for 1 minute"
+
+      # High feature fetch latency
+      - alert: HighFeatureFetchLatency
+        expr: |
+          histogram_quantile(0.95, 
+            sum(rate(feature_fetch_latency_seconds_bucket[5m])) by (le, feature_type)
+          ) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High feature fetch latency"
+          description: "Feature store latency is above 100ms at p95"
+
+  - name: feature-drift
+    rules:
+      # Feature drift detected (placeholder - would be populated by drift detection job)
+      - alert: FeatureDriftDetected
+        expr: feature_drift_score > 0.3
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feature drift detected"
+          description: "Significant drift detected in feature distributions"

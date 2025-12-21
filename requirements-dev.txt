@@ -1,0 +1,20 @@
+# Dev dependencies
+-r requirements.txt
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pytest-asyncio>=0.23.0
+
+# Linting & Formatting
+ruff>=0.1.9
+
+# Type checking
+mypy>=1.8.0
+pandas-stubs>=2.1.0
+
+# Jupyter for exploration
+jupyter>=1.0.0
+ipykernel>=6.28.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
